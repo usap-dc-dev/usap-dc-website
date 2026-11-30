@@ -3021,6 +3021,10 @@ def can_preview(url):
 @app.route('/preview/<path:filename>', methods=['GET'])
 def file_display(filename):
     full_path = current_app.root_path + "/" + filename
+    full_path_path = Path(full_path)
+    if not full_path_path.exists():
+        print("Suspicious request to view %s", filename)
+        return render_template("preview.html", mimetype="text/html", file_contents=["<!DOCTYPE html><html><body>Cannot find the specified file, or you do not have permission to view it. <a href=\"/contact\">Contact us</a> for assistance.</body></html>"])
     file_stats = os.stat(full_path)
     file_size = file_stats.st_size
     max_bytes=10000
@@ -3038,9 +3042,14 @@ def file_display(filename):
                 with open(full_path, "r", encoding="latin-1") as txtFile:
                     lines = [line for line in txtFile]
         else:
-            with open(full_path, "r", encoding="utf8") as txtFile:
-                contents = txtFile.read(max_bytes-1) + "…"
-                lines = contents.split("\n")
+            try:
+                with open(full_path, "r", encoding="utf8") as txtFile:
+                    contents = txtFile.read(max_bytes-1) + "…"
+                    lines = contents.split("\n")
+            except:
+                with open(full_path, "r", encoding="latin-1") as txtFile:
+                    contents = txtFile.read(max_bytes-1) + "…"
+                    lines = contents.split("\n")
 
         return render_template("preview.html", mimetype=mime_type, file_contents=lines, cut_off = not show_full_file)
         #return send_file(current_app.root_path + "/" + filename, mimetype=mime_type)
@@ -5670,7 +5679,9 @@ def project_landing_page(project_id):
     # add paleo times to keywords list
     if metadata.get('gcmd_paleo_time'):
         for pt in metadata['gcmd_paleo_time']:
-            metadata['keywords'] += '; ' + '; '.join(pt['paleo_time']['id'].split(' > '))
+            split_id = pt['paleo_time']['id'].split(' > ')
+            if split_id:
+                metadata['keywords'] += '; ' + '; '.join(split_id)
 
     # get platform and instrument keywords
     if metadata.get('gcmd_platforms'):

@@ -2911,6 +2911,8 @@ def makeApiKey(username):
     }
 
 def isValidApiKey(key):
+    if not key:
+        return False
     bytesKey = bytes(key, "UTF-8")
     print("Validating API key:", bytesKey)
     (conn, cur) = usap.connect_to_db(curator=True)

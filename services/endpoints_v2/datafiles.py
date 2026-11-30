@@ -157,7 +157,7 @@ class DataFileItem(Resource):
     def get(self, dataset_uid, file_name):
         """Downloads the designated file from the designated data set, if it exists and has no proprietary hold."""
         # test API key
-        apiKey = request.headers["X-Auth-Token"]
+        apiKey = request.headers["X-Auth-Token"] if "X-Auth-Token" in request.headers else None
         if cf.isValidApiKey(apiKey):
             datasets = usap.get_datasets([dataset_uid])
             if 0 == len(datasets):
